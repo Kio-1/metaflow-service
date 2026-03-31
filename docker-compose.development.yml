@@ -11,6 +11,7 @@ services:
       - "${MF_UI_METADATA_PORT:-8083}:${MF_UI_METADATA_PORT:-8083}"
     volumes:
       - ./services:/root/services
+      - ..:/code # Point to the parent directory so .metaflow is visible
       - ${HOME}/.aws:/root/.aws
     # Add container capability for benchmarking processes. required for py-spy
     cap_add:
@@ -53,6 +54,13 @@ services:
       - GA_TRACKING_ID=none
       - PLUGINS=$PLUGINS
       - AWS_PROFILE=$AWS_PROFILE
+      #------Added fixes ----
+      - METAFLOW_HOME=/code/metaflow-service
+      - METAFLOW_DATASTORE_SYSROOT_LOCAL=/code
+      - METAFLOW_SERVICE_URL=http://metadata:8080
+      - METAFLOW_DEFAULT_METADATA=service
+      - METAFLOW_DEFAULT_DATASTORE=local
+      #------End of fixes -----
     depends_on:
       - migration
   metadata:

@@ -27,7 +27,6 @@ from .cache_store import CacheStore, \
     key_filename, \
     is_safely_readable
 
-
 def send_message(op: str, data: dict):
     print(json.dumps({
         'op': op,
@@ -341,7 +340,7 @@ class Scheduler(object):
 
 @click.command()
 @click.option("--root",
-              default='cache_data',
+              default=None,
               help="Where to store cached objects on disk.")
 @click.option("--max-actions",
               default=16,
@@ -349,12 +348,16 @@ class Scheduler(object):
 @click.option("--max-size",
               default=10000,
               help="Maximum amount of disk space to use in bytes.")
-def cli(root=None,
-        max_actions=None,
-        max_size=None):
-    # NOTE: The store will only be accessed by this process. The processes
-    # in the pool never touch the store itself. This is done in the __init__ and
-    # terminate methods in Worker which all happen in this process.
+def cli(root=None, max_actions=None, max_size=None):
+    # --- BEGIN FIX ---
+    if root is None:
+        root = os.path.join(os.path.expanduser("~"), ".metaflow_cache")
+        
+    # We check if the folder exists; if not, we create it.
+    if not os.path.exists(root):
+        os.makedirs(root)
+    # --- END FIX ---
+    
     store = CacheStore(root, max_size, echo)
     Scheduler(store, max_actions).loop()
 
